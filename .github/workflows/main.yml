@@ -48,5 +48,5 @@ jobs:
       - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v2
         with:
-          app-name: 'safeboda-api' 
+          app-name: 'safeboda-api' # You will need to create this App Service in Azure first or update this name
           images: '${{ secrets.DOCKER_USERNAME }}/safeboda-api:latest'
