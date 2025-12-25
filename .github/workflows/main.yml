@@ -24,7 +24,7 @@ jobs:
         run: dotnet build work/SafeBoda.Api/SafeBoda.Api.csproj --configuration Release
 
       - name: Test
-        run: dotnet test SafeBoda.Api.Tests/SafeBoda.Api.Tests.csproj
+        run: dotnet test work/SafeBoda.Api.Tests/SafeBoda.Api.Tests.csproj
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v1
