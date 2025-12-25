@@ -1,0 +1,52 @@
+# mainfile
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v1
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build
+        run: dotnet build SafeBoda.Api/SafeBoda.Api.csproj --configuration Release
+
+      - name: Test
+        run: dotnet test SafeBoda.Api.Tests/SafeBoda.Api.Tests.csproj
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v1
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v1
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/safeboda-api:latest -f SafeBoda.Api/Dockerfile .
+          docker push ${{ secrets.DOCKER_USERNAME }}/safeboda-api:latest
+
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: 'safeboda-api' # You will need to create this App Service in Azure first or update this name
+          images: '${{ secrets.DOCKER_USERNAME }}/safeboda-api:latest'
